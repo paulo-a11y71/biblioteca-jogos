@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de Jogos</title>
+<style>
+:root{--bg:#eceff5;--panel:#fff;--ink:#182033;--mut:#5d667c;--line:#d9deea;--acc:#2b4cff;--accink:#fff;--bad:#c63a2f;--side:#182033;--sideink:#e8ebf5;--chip:#e6ebff}
+@media(prefers-color-scheme:dark){:root{--bg:#10131c;--panel:#181c28;--ink:#e8ebf5;--mut:#98a1b8;--line:#2a3042;--acc:#7e92ff;--accink:#0e1220;--bad:#ff8478;--side:#0b0d14;--sideink:#e8ebf5;--chip:#262d4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
+.side{width:230px;background:var(--side);color:var(--sideink);padding:28px 18px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.side h1{font-size:24px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.02em}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{background:none;border:0;color:inherit;text-align:left;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer;opacity:.75}
+#nav button:hover{opacity:1;background:rgba(255,255,255,.08)}
+#nav button.on{opacity:1;background:var(--acc);color:var(--accink);font-weight:700}
+.by{margin:auto 0 0;font-size:13px;opacity:.8}
+main{flex:1;padding:32px 36px;max-width:1180px}
+.ph h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.ph p{margin:2px 0 22px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:20px}
+.panel h3{margin:0;font-size:17px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+legend{font-size:13px;color:var(--mut);padding:0 4px}
+label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+label.chk input{width:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+button.bad{color:var(--bad)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.filters{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spine{writing-mode:vertical-rl;transform:rotate(180deg);background:hsl(var(--h) 55% 42%);color:#fff;padding:12px 7px;font-weight:700;font-size:13px;text-align:center;letter-spacing:.04em;white-space:nowrap}
+.card .body{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h4{margin:0;font-size:18px;letter-spacing:-.01em}
+.card p{margin:0}
+.mut,small{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:99px;padding:2px 10px;font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.item .grow{flex:1;min-width:160px;display:flex;flex-direction:column}
+.item select,.item input{width:auto}
+.item input[type=number]{width:90px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.bar select{width:auto;min-width:200px}
+.score{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.nota{font-weight:700;font-size:20px;min-width:44px;color:var(--acc)}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;padding:28px;color:var(--mut);text-align:center}
+#toast{position:fixed;bottom:20px;right:20px;max-width:380px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.bad{background:var(--bad);color:#fff}
+@media(max-width:860px){
+ body{flex-direction:column}
+ .side{width:100%;height:auto;position:static;padding:16px;gap:10px}
+ #nav{flex-direction:row;flex-wrap:wrap}
+ .by{margin:0}
+ main{padding:20px 16px}
+ .cols{grid-template-columns:1fr}
+ .panel{position:static}
+ .filters{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<aside class="side">
+  <h1>Biblioteca<br>de Jogos</h1>
+  <nav id="nav"></nav>
+  <p class="by">Desenvolvido por<br><strong>Paulo Ricardo Ribeiro</strong><br>Matrícula 5156188</p>
+</aside>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+
+<script>
+const API = '/api';
+const ST = {QUERO_JOGAR:'Quero jogar', JOGANDO:'Jogando', ZERADO:'Zerado', ABANDONADO:'Abandonado'};
+const S = {view:'jogos', f:{}, editJogo:null, uid:'', jid:'', stf:''};
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const head = (t, s) => `<header class="ph"><h2>${t}</h2><p>${s}</p></header>`;
+const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const opts = (list, val, label) => list.map(x => `<option value="${x.id}" ${val == x.id ? 'selected' : ''}>${esc(label(x))}</option>`).join('');
+const stOpts = sel => Object.entries(ST).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${v}</option>`).join('');
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(API + path, {method, headers: body ? {'Content-Type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 204) return null;
+  let d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d ? [d.mensagem, ...(d.detalhes || [])].join('; ') : 'Erro ' + r.status);
+  return d;
+}
+let tt;
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = '', 4500); }
+async function run(fn, ok) { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message, true); } }
+
+const VIEWS = {jogos:['Jogos', vJogos], biblioteca:['Minha biblioteca', vBib], avaliacoes:['Avaliações', vAv], generos:['Gêneros', vGen], usuarios:['Usuários', vUsu]};
+function nav() { $('#nav').innerHTML = Object.entries(VIEWS).map(([k, [n]]) => `<button class="${k === S.view ? 'on' : ''}" onclick="go('${k}')">${n}</button>`).join(''); }
+async function go(v) {
+  S.view = v; nav();
+  try { await VIEWS[v][1](); }
+  catch (e) { $('#main').innerHTML = `<div class="empty">Não foi possível falar com a API. Confira se ela está rodando em ${esc(location.origin)} e se o MySQL está ligado.<br><small>${esc(e.message)}</small></div>`; }
+}
+
+/* ---------- Jogos ---------- */
+const card = j => `<article class="card" style="--h:${hue(j.plataforma.toLowerCase())}">
+  <div class="spine">${esc(j.plataforma)}</div>
+  <div class="body"><h4>${esc(j.titulo)}</h4>
+  <p class="mut">${esc(j.desenvolvedora)}, ${j.anoLancamento}</p>
+  <p>${esc(j.descricao)}</p>
+  <div class="chips">${j.generos.map(g => `<span class="chip">${esc(g.nome)}</span>`).join('')}</div>
+  <div class="row"><button onclick="editJogo(${j.id})">Editar</button><button class="bad" onclick="delJogo(${j.id})">Excluir</button></div></div></article>`;
+
+async function vJogos() {
+  const q = new URLSearchParams(); for (const [k, v] of Object.entries(S.f)) if (v) q.set(k, v);
+  const [jogos, gens] = await Promise.all([api('/jogos?' + q), api('/generos')]);
+  const e = S.editJogo, sel = e ? e.generos.map(g => g.id) : [];
+  $('#main').innerHTML = head('Jogos', 'Cadastre e encontre os jogos do catálogo.') + `<div class="cols">
+  <form class="panel" onsubmit="saveJogo(event)">
+    <h3>${e ? 'Editar jogo' : 'Novo jogo'}</h3>
+    <label>Título<input name="titulo" required maxlength="150" value="${esc(e?.titulo)}"></label>
+    <label>Desenvolvedora<input name="desenvolvedora" required maxlength="100" value="${esc(e?.desenvolvedora)}"></label>
+    <div class="two"><label>Ano<input name="anoLancamento" type="number" min="1950" required value="${esc(e?.anoLancamento)}"></label>
+    <label>Plataforma<input name="plataforma" required maxlength="50" value="${esc(e?.plataforma)}"></label></div>
+    <label>Descrição<textarea name="descricao" rows="3">${esc(e?.descricao)}</textarea></label>
+    <fieldset><legend>Gêneros</legend>${gens.map(g => `<label class="chk"><input type="checkbox" name="g" value="${g.id}" ${sel.includes(g.id) ? 'checked' : ''}>${esc(g.nome)}</label>`).join('') || '<small>Cadastre um gênero na aba Gêneros.</small>'}</fieldset>
+    <div class="row"><button class="pri">${e ? 'Salvar alterações' : 'Cadastrar jogo'}</button>${e ? `<button type="button" onclick="S.editJogo=null;go('jogos')">Cancelar</button>` : ''}</div>
+  </form>
+  <section>
+    <form class="filters" onsubmit="filtrar(event)">
+      <input name="titulo" placeholder="Buscar por título" value="${esc(S.f.titulo)}">
+      <input name="plataforma" placeholder="Plataforma" value="${esc(S.f.plataforma)}">
+      <select name="generoId"><option value="">Todos os gêneros</option>${opts(gens, S.f.generoId, g => g.nome)}</select>
+      <button>Filtrar</button>
+    </form>
+    <div class="grid">${jogos.map(card).join('') || '<div class="empty">Nenhum jogo encontrado. Cadastre o primeiro pelo formulário ao lado.</div>'}</div>
+  </section></div>`;
+}
+function filtrar(ev) { ev.preventDefault(); S.f = Object.fromEntries(new FormData(ev.target)); go('jogos'); }
+function saveJogo(ev) {
+  ev.preventDefault(); const f = new FormData(ev.target), e = S.editJogo;
+  const body = {titulo: f.get('titulo'), desenvolvedora: f.get('desenvolvedora'), anoLancamento: +f.get('anoLancamento'), plataforma: f.get('plataforma'), descricao: f.get('descricao'), generoIds: f.getAll('g').map(Number)};
+  run(async () => { if (e) await api('/jogos/' + e.id, 'PUT', body); else await api('/jogos', 'POST', body); S.editJogo = null; await go('jogos'); }, e ? 'Jogo atualizado' : 'Jogo cadastrado');
+}
+function editJogo(id) { run(async () => { S.editJogo = await api('/jogos/' + id); await go('jogos'); scrollTo(0, 0); }); }
+function delJogo(id) { if (confirm('Excluir este jogo? Ele também sai das bibliotecas e das avaliações.')) run(async () => { await api('/jogos/' + id, 'DELETE'); await go('jogos'); }, 'Jogo excluído'); }
+
+/* ---------- Gêneros ---------- */
+async function vGen() {
+  const gs = await api('/generos');
+  $('#main').innerHTML = head('Gêneros', 'Categorias usadas para classificar os jogos.') + `<div class="cols">
+  <form class="panel" onsubmit="addGen(event)"><h3>Novo gênero</h3>
+    <label>Nome<input name="nome" required maxlength="50"></label><button class="pri">Cadastrar gênero</button></form>
+  <div class="list">${gs.map(g => `<div class="item"><strong class="grow">${esc(g.nome)}</strong>
+    <button data-n="${esc(g.nome)}" onclick="renGen(${g.id},this.dataset.n)">Renomear</button>
+    <button class="bad" onclick="delGen(${g.id})">Excluir</button></div>`).join('') || '<div class="empty">Nenhum gênero ainda.</div>'}</div></div>`;
+}
+function addGen(ev) { ev.preventDefault(); const nome = new FormData(ev.target).get('nome'); run(async () => { await api('/generos', 'POST', {nome}); await go('generos'); }, 'Gênero cadastrado'); }
+function renGen(id, atual) { const nome = prompt('Novo nome do gênero:', atual); if (nome) run(async () => { await api('/generos/' + id, 'PUT', {nome}); await go('generos'); }, 'Gênero atualizado'); }
+function delGen(id) { if (confirm('Excluir este gênero?')) run(async () => { await api('/generos/' + id, 'DELETE'); await go('generos'); }, 'Gênero excluído'); }
+
+/* ---------- Usuários ---------- */
+async function vUsu() {
+  const us = await api('/usuarios');
+  $('#main').innerHTML = head('Usuários', 'Pessoas que montam uma biblioteca de jogos.') + `<div class="cols">
+  <form class="panel" onsubmit="addUsu(event)"><h3>Novo usuário</h3>
+    <label>Nome<input name="nome" required maxlength="100"></label>
+    <label>E-mail<input name="email" type="email" required maxlength="100"></label>
+    <button class="pri">Cadastrar usuário</button></form>
+  <div class="list">${us.map(u => `<div class="item"><div class="grow"><strong>${esc(u.nome)}</strong><small>${esc(u.email)}</small></div>
+    <button data-n="${esc(u.nome)}" data-e="${esc(u.email)}" onclick="editUsu(${u.id},this.dataset.n,this.dataset.e)">Editar</button>
+    <button class="bad" onclick="delUsu(${u.id})">Excluir</button></div>`).join('') || '<div class="empty">Nenhum usuário ainda. Cadastre o primeiro ao lado.</div>'}</div></div>`;
+}
+function addUsu(ev) { ev.preventDefault(); const f = new FormData(ev.target); run(async () => { await api('/usuarios', 'POST', {nome: f.get('nome'), email: f.get('email')}); await go('usuarios'); }, 'Usuário cadastrado'); }
+function editUsu(id, n, e) { const nome = prompt('Nome:', n); if (!nome) return; const email = prompt('E-mail:', e); if (!email) return; run(async () => { await api('/usuarios/' + id, 'PUT', {nome, email}); await go('usuarios'); }, 'Usuário atualizado'); }
+function delUsu(id) { if (confirm('Excluir este usuário? A biblioteca e as avaliações dele também serão removidas.')) run(async () => { await api('/usuarios/' + id, 'DELETE'); await go('usuarios'); }, 'Usuário excluído'); }
+
+/* ---------- Biblioteca ---------- */
+async function vBib() {
+  const [us, jogos] = await Promise.all([api('/usuarios'), api('/jogos')]);
+  if (!us.length) { $('#main').innerHTML = head('Minha biblioteca', 'Os jogos de cada usuário.') + '<div class="empty">Cadastre um usuário na aba Usuários para começar.</div>'; return; }
+  if (!us.some(u => u.id == S.uid)) S.uid = us[0].id;
+  const itens = await api(`/usuarios/${S.uid}/biblioteca` + (S.stf ? `?status=${S.stf}` : ''));
+  $('#main').innerHTML = head('Minha biblioteca', 'Acompanhe o que você quer jogar, está jogando ou já zerou.') + `
+  <div class="bar"><select onchange="S.uid=this.value;go('biblioteca')" aria-label="Usuário">${opts(us, S.uid, u => u.nome)}</select>
+  <select onchange="S.stf=this.value;go('biblioteca')" aria-label="Filtrar por status"><option value="">Todos os status</option>${stOpts(S.stf)}</select></div>
+  <div class="cols">
+  <form class="panel" onsubmit="addBib(event)"><h3>Adicionar à biblioteca</h3>
+    <label>Jogo<select name="jogoId" required>${opts(jogos, '', j => `${j.titulo} (${j.plataforma})`)}</select></label>
+    <label>Status<select name="status">${stOpts('QUERO_JOGAR')}</select></label>
+    <label>Horas jogadas<input name="horas" type="number" min="0" step="0.5" value="0"></label>
+    <button class="pri">Adicionar jogo</button></form>
+  <div class="list">${itens.map(i => `<div class="item"><div class="grow"><strong>${esc(i.jogoTitulo)}</strong></div>
+    <select id="s${i.id}" aria-label="Status">${stOpts(i.status)}</select>
+    <input id="h${i.id}" type="number" min="0" step="0.5" value="${i.horasJogadas}" aria-label="Horas jogadas"><small>h</small>
+    <button onclick="updBib(${i.id})">Salvar</button><button class="bad" onclick="delBib(${i.id})">Remover</button></div>`).join('') || '<div class="empty">Nada por aqui. Adicione um jogo ao lado.</div>'}</div></div>`;
+}
+function addBib(ev) { ev.preventDefault(); const f = new FormData(ev.target);
+  run(async () => { await api('/biblioteca', 'POST', {usuarioId: +S.uid, jogoId: +f.get('jogoId'), status: f.get('status'), horasJogadas: +f.get('horas') || 0}); await go('biblioteca'); }, 'Jogo adicionado'); }
+function updBib(id) { run(async () => { await api('/biblioteca/' + id, 'PUT', {status: $('#s' + id).value, horasJogadas: +$('#h' + id).value || 0}); await go('biblioteca'); }, 'Item atualizado'); }
+function delBib(id) { run(async () => { await api('/biblioteca/' + id, 'DELETE'); await go('biblioteca'); }, 'Jogo removido da biblioteca'); }
+
+/* ---------- Avaliações ---------- */
+async function vAv() {
+  const [us, jogos] = await Promise.all([api('/usuarios'), api('/jogos')]);
+  if (!jogos.length) { $('#main').innerHTML = head('Avaliações', 'Notas e comentários sobre os jogos.') + '<div class="empty">Cadastre um jogo na aba Jogos para receber avaliações.</div>'; return; }
+  if (!jogos.some(j => j.id == S.jid)) S.jid = jogos[0].id;
+  const [av, res] = await Promise.all([api(`/jogos/${S.jid}/avaliacoes`), api(`/jogos/${S.jid}/avaliacoes/resumo`)]);
+  $('#main').innerHTML = head('Avaliações', 'Só avalia quem já tem o jogo na biblioteca e começou a jogar.') + `
+  <div class="bar"><select onchange="S.jid=this.value;go('avaliacoes')" aria-label="Jogo">${opts(jogos, S.jid, j => `${j.titulo} (${j.plataforma})`)}</select>
+  <span class="score">${res.totalAvaliacoes ? res.media.toFixed(1) : '–'}</span><small>${res.totalAvaliacoes} avaliação(ões)</small></div>
+  <div class="cols">
+  <form class="panel" onsubmit="addAv(event)"><h3>Nova avaliação</h3>
+    <label>Usuário<select name="usuarioId" required>${opts(us, '', u => u.nome)}</select></label>
+    <label>Nota (1 a 10)<input name="nota" type="number" min="1" max="10" required></label>
+    <label>Comentário<textarea name="comentario" rows="3" maxlength="1000"></textarea></label>
+    <button class="pri">Publicar avaliação</button></form>
+  <div class="list">${av.map(a => `<div class="item"><span class="nota">${a.nota}</span>
+    <div class="grow"><strong>${esc(a.usuarioNome)}</strong><small>${esc(a.comentario) || 'Sem comentário'}</small></div>
+    <button data-c="${esc(a.comentario)}" onclick="editAv(${a.id},${a.nota},this.dataset.c)">Editar</button>
+    <button class="bad" onclick="delAv(${a.id})">Excluir</button></div>`).join('') || '<div class="empty">Ninguém avaliou este jogo ainda.</div>'}</div></div>`;
+}
+function addAv(ev) { ev.preventDefault(); const f = new FormData(ev.target);
+  run(async () => { await api('/avaliacoes', 'POST', {jogoId: +S.jid, usuarioId: +f.get('usuarioId'), nota: +f.get('nota'), comentario: f.get('comentario')}); await go('avaliacoes'); }, 'Avaliação publicada'); }
+function editAv(id, nota, com) { const n = prompt('Nota (1 a 10):', nota); if (!n) return; const c = prompt('Comentário:', com);
+  run(async () => { await api('/avaliacoes/' + id, 'PUT', {nota: +n, comentario: c || ''}); await go('avaliacoes'); }, 'Avaliação atualizada'); }
+function delAv(id) { run(async () => { await api('/avaliacoes/' + id, 'DELETE'); await go('avaliacoes'); }, 'Avaliação excluída'); }
+
+go('jogos');
+</script>
+</body>
+</html>

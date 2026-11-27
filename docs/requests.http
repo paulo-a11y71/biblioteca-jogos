@@ -1,0 +1,145 @@
+### Variável base
+@base = http://localhost:8080/api
+
+### ---------- GÊNEROS ----------
+GET {{base}}/generos
+
+###
+POST {{base}}/generos
+Content-Type: application/json
+
+{ "nome": "Metroidvania" }
+
+###
+PUT {{base}}/generos/11
+Content-Type: application/json
+
+{ "nome": "Metroidvania 2D" }
+
+###
+DELETE {{base}}/generos/11
+
+### ---------- USUÁRIOS ----------
+POST {{base}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Ana Souza", "email": "ana@email.com" }
+
+###
+POST {{base}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Bruno Lima", "email": "bruno@email.com" }
+
+###
+GET {{base}}/usuarios
+
+###
+PUT {{base}}/usuarios/1
+Content-Type: application/json
+
+{ "nome": "Ana Souza Silva", "email": "ana@email.com" }
+
+### ---------- JOGOS ----------
+POST {{base}}/jogos
+Content-Type: application/json
+
+{
+  "titulo": "The Witcher 3",
+  "desenvolvedora": "CD Projekt Red",
+  "anoLancamento": 2015,
+  "plataforma": "PC",
+  "descricao": "RPG de mundo aberto.",
+  "generoIds": [2, 3]
+}
+
+###
+POST {{base}}/jogos
+Content-Type: application/json
+
+{
+  "titulo": "Hades",
+  "desenvolvedora": "Supergiant Games",
+  "anoLancamento": 2020,
+  "plataforma": "PC",
+  "descricao": "Roguelike de ação.",
+  "generoIds": [1, 10]
+}
+
+###
+GET {{base}}/jogos
+
+###
+GET {{base}}/jogos?plataforma=PC&generoId=3
+
+###
+GET {{base}}/jogos?titulo=witcher
+
+###
+GET {{base}}/jogos/1
+
+###
+PUT {{base}}/jogos/1
+Content-Type: application/json
+
+{
+  "titulo": "The Witcher 3: Wild Hunt",
+  "desenvolvedora": "CD Projekt Red",
+  "anoLancamento": 2015,
+  "plataforma": "PC",
+  "descricao": "RPG de mundo aberto.",
+  "generoIds": [2, 3]
+}
+
+### ---------- BIBLIOTECA ----------
+POST {{base}}/biblioteca
+Content-Type: application/json
+
+{ "usuarioId": 1, "jogoId": 1, "status": "JOGANDO", "horasJogadas": 12.5 }
+
+###
+GET {{base}}/usuarios/1/biblioteca
+
+###
+GET {{base}}/usuarios/1/biblioteca?status=JOGANDO
+
+###
+PUT {{base}}/biblioteca/1
+Content-Type: application/json
+
+{ "status": "ZERADO", "horasJogadas": 85 }
+
+###
+DELETE {{base}}/biblioteca/1
+
+### ---------- AVALIAÇÕES ----------
+POST {{base}}/avaliacoes
+Content-Type: application/json
+
+{ "jogoId": 1, "usuarioId": 1, "nota": 10, "comentario": "Obra-prima!" }
+
+###
+GET {{base}}/jogos/1/avaliacoes
+
+###
+GET {{base}}/jogos/1/avaliacoes/resumo
+
+###
+PUT {{base}}/avaliacoes/1
+Content-Type: application/json
+
+{ "nota": 9, "comentario": "Ainda excelente." }
+
+###
+DELETE {{base}}/avaliacoes/1
+
+### ---------- TESTES DE ERRO ----------
+# 400: nota fora do intervalo
+POST {{base}}/avaliacoes
+Content-Type: application/json
+
+{ "jogoId": 1, "usuarioId": 1, "nota": 11 }
+
+###
+# 404: jogo inexistente
+GET {{base}}/jogos/9999
