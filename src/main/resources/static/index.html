@@ -59,6 +59,12 @@ button.bad{color:var(--bad)}
 #toast{position:fixed;bottom:20px;right:20px;max-width:380px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 #toast.bad{background:var(--bad);color:#fff}
+#who{display:flex;flex-direction:column;gap:2px;font-size:13px}
+#who small{color:inherit;opacity:.7}
+#who button{margin-top:8px;background:transparent;color:inherit;border-color:rgba(255,255,255,.3)}
+body.out .side{display:none}
+body.out main{max-width:none}
+.auth{max-width:380px;margin:8vh auto 0;position:static}
 @media(max-width:860px){
  body{flex-direction:column}
  .side{width:100%;height:auto;position:static;padding:16px;gap:10px}
@@ -75,6 +81,7 @@ button.bad{color:var(--bad)}
 <aside class="side">
   <h1>Biblioteca<br>de Jogos</h1>
   <nav id="nav"></nav>
+  <div id="who"></div>
   <p class="by">Desenvolvido por<br><strong>Paulo Ricardo Ribeiro</strong><br>Matrícula 5156188</p>
 </aside>
 <main id="main"></main>
@@ -85,6 +92,7 @@ const API = '/api';
 const ST = {QUERO_JOGAR:'Quero jogar', JOGANDO:'Jogando', ZERADO:'Zerado', ABANDONADO:'Abandonado'};
 const S = {view:'jogos', f:{}, editJogo:null, uid:'', jid:'', stf:''};
 const $ = s => document.querySelector(s);
+const tok = () => localStorage.getItem('token');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const head = (t, s) => `<header class="ph"><h2>${t}</h2><p>${s}</p></header>`;
 const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
@@ -92,9 +100,11 @@ const opts = (list, val, label) => list.map(x => `<option value="${x.id}" ${val 
 const stOpts = sel => Object.entries(ST).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${v}</option>`).join('');
 
 async function api(path, method = 'GET', body) {
-  const r = await fetch(API + path, {method, headers: body ? {'Content-Type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  const headers = {}; if (body) headers['Content-Type'] = 'application/json'; if (tok()) headers['Authorization'] = 'Bearer ' + tok();
+  const r = await fetch(API + path, {method, headers, body: body ? JSON.stringify(body) : undefined});
   if (r.status === 204) return null;
   let d = null; try { d = await r.json(); } catch (e) {}
+  if (r.status === 401 && !path.startsWith('/auth/')) { sair(); throw new Error('Sessão expirada. Entre novamente.'); }
   if (!r.ok) throw new Error(d ? [d.mensagem, ...(d.detalhes || [])].join('; ') : 'Erro ' + r.status);
   return d;
 }
@@ -107,7 +117,7 @@ function nav() { $('#nav').innerHTML = Object.entries(VIEWS).map(([k, [n]]) => `
 async function go(v) {
   S.view = v; nav();
   try { await VIEWS[v][1](); }
-  catch (e) { $('#main').innerHTML = `<div class="empty">Não foi possível falar com a API. Confira se ela está rodando em ${esc(location.origin)} e se o MySQL está ligado.<br><small>${esc(e.message)}</small></div>`; }
+  catch (e) { if (!tok()) return; $('#main').innerHTML = `<div class="empty">Não foi possível falar com a API. Confira se ela está rodando em ${esc(location.origin)} e se o MySQL está ligado.<br><small>${esc(e.message)}</small></div>`; }
 }
 
 /* ---------- Jogos ---------- */
@@ -174,12 +184,13 @@ async function vUsu() {
   <form class="panel" onsubmit="addUsu(event)"><h3>Novo usuário</h3>
     <label>Nome<input name="nome" required maxlength="100"></label>
     <label>E-mail<input name="email" type="email" required maxlength="100"></label>
+    <label>Senha de acesso<input name="senha" type="password" required minlength="6" maxlength="72"></label>
     <button class="pri">Cadastrar usuário</button></form>
   <div class="list">${us.map(u => `<div class="item"><div class="grow"><strong>${esc(u.nome)}</strong><small>${esc(u.email)}</small></div>
     <button data-n="${esc(u.nome)}" data-e="${esc(u.email)}" onclick="editUsu(${u.id},this.dataset.n,this.dataset.e)">Editar</button>
     <button class="bad" onclick="delUsu(${u.id})">Excluir</button></div>`).join('') || '<div class="empty">Nenhum usuário ainda. Cadastre o primeiro ao lado.</div>'}</div></div>`;
 }
-function addUsu(ev) { ev.preventDefault(); const f = new FormData(ev.target); run(async () => { await api('/usuarios', 'POST', {nome: f.get('nome'), email: f.get('email')}); await go('usuarios'); }, 'Usuário cadastrado'); }
+function addUsu(ev) { ev.preventDefault(); const f = new FormData(ev.target); run(async () => { await api('/auth/registro', 'POST', {nome: f.get('nome'), email: f.get('email'), senha: f.get('senha')}); await go('usuarios'); }, 'Usuário cadastrado'); }
 function editUsu(id, n, e) { const nome = prompt('Nome:', n); if (!nome) return; const email = prompt('E-mail:', e); if (!email) return; run(async () => { await api('/usuarios/' + id, 'PUT', {nome, email}); await go('usuarios'); }, 'Usuário atualizado'); }
 function delUsu(id) { if (confirm('Excluir este usuário? A biblioteca e as avaliações dele também serão removidas.')) run(async () => { await api('/usuarios/' + id, 'DELETE'); await go('usuarios'); }, 'Usuário excluído'); }
 
@@ -234,7 +245,34 @@ function editAv(id, nota, com) { const n = prompt('Nota (1 a 10):', nota); if (!
   run(async () => { await api('/avaliacoes/' + id, 'PUT', {nota: +n, comentario: c || ''}); await go('avaliacoes'); }, 'Avaliação atualizada'); }
 function delAv(id) { run(async () => { await api('/avaliacoes/' + id, 'DELETE'); await go('avaliacoes'); }, 'Avaliação excluída'); }
 
-go('jogos');
+/* ---------- Login ---------- */
+function who() {
+  const u = JSON.parse(localStorage.getItem('user') || 'null');
+  $('#who').innerHTML = u ? `<strong>${esc(u.nome)}</strong><small>${esc(u.email)}</small><button onclick="sair()">Sair</button>` : '';
+}
+function showLogin(reg) {
+  document.body.classList.add('out'); $('#nav').innerHTML = '';
+  $('#main').innerHTML = `<form class="panel auth" onsubmit="${reg ? 'doRegistro' : 'doLogin'}(event)">
+    <h2>${reg ? 'Criar conta' : 'Entrar'}</h2>
+    <p class="mut">${reg ? 'Preencha os dados para criar o seu acesso.' : 'Use seu e-mail e senha para abrir a biblioteca.'}</p>
+    ${reg ? '<label>Nome<input name="nome" required maxlength="100"></label>' : ''}
+    <label>E-mail<input name="email" type="email" required></label>
+    <label>Senha<input name="senha" type="password" required minlength="6" maxlength="72"></label>
+    <button class="pri">${reg ? 'Criar conta' : 'Entrar'}</button>
+    <button type="button" onclick="showLogin(${!reg})">${reg ? 'Já tenho conta' : 'Criar uma conta'}</button></form>`;
+}
+function entrar(r) {
+  localStorage.setItem('token', r.token); localStorage.setItem('user', JSON.stringify(r.usuario));
+  document.body.classList.remove('out'); who(); go('jogos');
+}
+function sair() { localStorage.removeItem('token'); localStorage.removeItem('user'); S.uid = ''; S.jid = ''; who(); showLogin(); }
+function doLogin(ev) { ev.preventDefault(); const f = new FormData(ev.target);
+  run(async () => entrar(await api('/auth/login', 'POST', {email: f.get('email'), senha: f.get('senha')}))); }
+function doRegistro(ev) { ev.preventDefault(); const f = new FormData(ev.target);
+  run(async () => { await api('/auth/registro', 'POST', {nome: f.get('nome'), email: f.get('email'), senha: f.get('senha')});
+    entrar(await api('/auth/login', 'POST', {email: f.get('email'), senha: f.get('senha')})); }, 'Conta criada'); }
+
+if (tok()) { who(); go('jogos'); } else showLogin();
 </script>
 </body>
 </html>

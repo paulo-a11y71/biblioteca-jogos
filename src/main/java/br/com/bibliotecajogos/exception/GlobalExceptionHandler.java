@@ -20,6 +20,11 @@ public class GlobalExceptionHandler {
         return montar(HttpStatus.NOT_FOUND, ex.getMessage(), List.of());
     }
 
+    @ExceptionHandler(NaoAutorizadoException.class)
+    public ResponseEntity<ErroResposta> naoAutorizado(NaoAutorizadoException ex) {
+        return montar(HttpStatus.UNAUTHORIZED, ex.getMessage(), List.of());
+    }
+
     @ExceptionHandler(ConflitoException.class)
     public ResponseEntity<ErroResposta> conflito(ConflitoException ex) {
         return montar(HttpStatus.CONFLICT, ex.getMessage(), List.of());

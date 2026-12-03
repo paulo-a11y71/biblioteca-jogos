@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id        BIGINT AUTO_INCREMENT PRIMARY KEY,
     nome      VARCHAR(100) NOT NULL,
     email     VARCHAR(100) NOT NULL UNIQUE,
+    senha_hash VARCHAR(100),
     criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

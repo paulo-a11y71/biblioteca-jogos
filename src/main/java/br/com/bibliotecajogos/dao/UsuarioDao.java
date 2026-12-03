@@ -46,4 +46,14 @@ public class UsuarioDao {
     public int delete(Long id) {
         return jdbc.update("DELETE FROM usuarios WHERE id = ?", id);
     }
+
+    public Long insert(Usuario usuario, String senhaHash) {
+        return DaoUtils.inserir(jdbc, "INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)",
+                usuario.nome(), usuario.email(), senhaHash);
+    }
+
+    public Optional<String> findSenhaHashByEmail(String email) {
+        return jdbc.query("SELECT senha_hash FROM usuarios WHERE LOWER(email) = LOWER(?)",
+                (rs, n) -> rs.getString("senha_hash"), email).stream().filter(h -> h != null).findFirst();
+    }
 }

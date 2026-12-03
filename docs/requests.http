@@ -1,47 +1,74 @@
-### Variável base
+### Variáveis
 @base = http://localhost:8080/api
+# Depois do login, copie o "token" da resposta e cole aqui:
+@token = COLE_O_TOKEN_AQUI
+
+### ---------- AUTENTICAÇÃO ----------
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{ "nome": "Paulo Ricardo Ribeiro", "email": "paulo@email.com", "senha": "123456" }
+
+###
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "paulo@email.com", "senha": "123456" }
+
+###
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
 
 ### ---------- GÊNEROS ----------
 GET {{base}}/generos
+Authorization: Bearer {{token}}
 
 ###
 POST {{base}}/generos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Metroidvania" }
 
 ###
 PUT {{base}}/generos/11
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Metroidvania 2D" }
 
 ###
 DELETE {{base}}/generos/11
+Authorization: Bearer {{token}}
 
 ### ---------- USUÁRIOS ----------
 POST {{base}}/usuarios
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Ana Souza", "email": "ana@email.com" }
 
 ###
 POST {{base}}/usuarios
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Bruno Lima", "email": "bruno@email.com" }
 
 ###
 GET {{base}}/usuarios
+Authorization: Bearer {{token}}
 
 ###
 PUT {{base}}/usuarios/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Ana Souza Silva", "email": "ana@email.com" }
 
 ### ---------- JOGOS ----------
 POST {{base}}/jogos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -55,6 +82,7 @@ Content-Type: application/json
 
 ###
 POST {{base}}/jogos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -68,18 +96,23 @@ Content-Type: application/json
 
 ###
 GET {{base}}/jogos
+Authorization: Bearer {{token}}
 
 ###
 GET {{base}}/jogos?plataforma=PC&generoId=3
+Authorization: Bearer {{token}}
 
 ###
 GET {{base}}/jogos?titulo=witcher
+Authorization: Bearer {{token}}
 
 ###
 GET {{base}}/jogos/1
+Authorization: Bearer {{token}}
 
 ###
 PUT {{base}}/jogos/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -93,49 +126,60 @@ Content-Type: application/json
 
 ### ---------- BIBLIOTECA ----------
 POST {{base}}/biblioteca
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "usuarioId": 1, "jogoId": 1, "status": "JOGANDO", "horasJogadas": 12.5 }
 
 ###
 GET {{base}}/usuarios/1/biblioteca
+Authorization: Bearer {{token}}
 
 ###
 GET {{base}}/usuarios/1/biblioteca?status=JOGANDO
+Authorization: Bearer {{token}}
 
 ###
 PUT {{base}}/biblioteca/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "status": "ZERADO", "horasJogadas": 85 }
 
 ###
 DELETE {{base}}/biblioteca/1
+Authorization: Bearer {{token}}
 
 ### ---------- AVALIAÇÕES ----------
 POST {{base}}/avaliacoes
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "jogoId": 1, "usuarioId": 1, "nota": 10, "comentario": "Obra-prima!" }
 
 ###
 GET {{base}}/jogos/1/avaliacoes
+Authorization: Bearer {{token}}
 
 ###
 GET {{base}}/jogos/1/avaliacoes/resumo
+Authorization: Bearer {{token}}
 
 ###
 PUT {{base}}/avaliacoes/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nota": 9, "comentario": "Ainda excelente." }
 
 ###
 DELETE {{base}}/avaliacoes/1
+Authorization: Bearer {{token}}
 
 ### ---------- TESTES DE ERRO ----------
 # 400: nota fora do intervalo
 POST {{base}}/avaliacoes
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "jogoId": 1, "usuarioId": 1, "nota": 11 }
@@ -143,3 +187,4 @@ Content-Type: application/json
 ###
 # 404: jogo inexistente
 GET {{base}}/jogos/9999
+Authorization: Bearer {{token}}
